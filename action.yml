@@ -1,0 +1,52 @@
+name: Meshpoint setup
+description: Give a cloud agent or CI job the team's memory - installs the Meshpoint CLI, logs in with a service account token and writes the branch's context into AGENTS.md.
+author: Meshpoint
+branding:
+  icon: book-open
+  color: blue
+
+inputs:
+  token:
+    description: A Meshpoint service account token (store it as a repository secret, for example MESHPOINT_TOKEN).
+    required: true
+  base-url:
+    description: The Meshpoint API base URL.
+    required: false
+    default: https://api.meshpoint.dev
+  context:
+    description: Write the branch's session-start context into AGENTS.md in the checkout ("true" or "false").
+    required: false
+    default: "true"
+  mcp:
+    description: Also register the Meshpoint MCP server in the workspace's .mcp.json ("true" or "false").
+    required: false
+    default: "false"
+  version:
+    description: The @meshpoint/cli version range to install.
+    required: false
+    default: "1"
+
+runs:
+  using: composite
+  steps:
+    - name: Install the Meshpoint CLI
+      shell: bash
+      run: npm i -g "@meshpoint/cli@${{ inputs.version }}"
+
+    - name: Log in with the service account
+      shell: bash
+      env:
+        MESHPOINT_TOKEN: ${{ inputs.token }}
+        MESHPOINT_BASE_URL: ${{ inputs.base-url }}
+      run: meshpoint login --base-url "$MESHPOINT_BASE_URL" --token "$MESHPOINT_TOKEN"
+
+    - name: Write the branch's context into AGENTS.md
+      if: ${{ inputs.context == 'true' }}
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: meshpoint context write || echo "::warning::Meshpoint context not written; the job continues without it"
+
+    - name: Register the MCP server
+      if: ${{ inputs.mcp == 'true' }}
+      shell: bash
+      run: meshpoint connect mcp --project "${{ github.workspace }}" || echo "::warning::Meshpoint MCP server not registered"
