@@ -13,7 +13,7 @@ steps:
       token: ${{ secrets.MESHPOINT_TOKEN }}
 ```
 
-`MESHPOINT_TOKEN` is a service account token: Org page, Service accounts, New account (admins and owners). It belongs to the organization, not to a person, lives a year and is revoked from the same card. See [Cloud agents and CI](https://meshpoint.dev/docs/cloud-agents/).
+`MESHPOINT_TOKEN` is a service account token: Org page, Service accounts, New account (admins and owners). It belongs to the organization, not to a person, lives a year and is revoked from the same card. See [Cloud agents and CI](https://docs.meshpoint.dev/cloud-agents/).
 
 ## Inputs
 
