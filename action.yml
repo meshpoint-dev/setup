@@ -21,6 +21,10 @@ inputs:
     description: Also register the Meshpoint MCP server in the workspace's .mcp.json ("true" or "false").
     required: false
     default: "false"
+  check:
+    description: Run the team's convention checks over the checkout and fail the job on a finding ("true" or "false"). On pull requests only files changed against the base branch are scanned.
+    required: false
+    default: "false"
   version:
     description: The @meshpoint/cli version range to install.
     required: false
@@ -50,3 +54,15 @@ runs:
       if: ${{ inputs.mcp == 'true' }}
       shell: bash
       run: meshpoint connect mcp --project "${{ github.workspace }}" || echo "::warning::Meshpoint MCP server not registered"
+
+    - name: Run the team's convention checks
+      if: ${{ inputs.check == 'true' }}
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        if [ -n "$GITHUB_BASE_REF" ]; then
+          git fetch --no-tags --depth=1 origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+          meshpoint check --branch "$GITHUB_BASE_REF" --changed "origin/$GITHUB_BASE_REF"
+        else
+          meshpoint check --branch "$GITHUB_REF_NAME"
+        fi
